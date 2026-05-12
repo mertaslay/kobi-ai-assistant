@@ -1,0 +1,17 @@
+[
+  {
+    "product": "Domates",
+    "stock": 40,
+    "critical_level": 50
+  },
+  {
+    "product": "Patates",
+    "stock": 120,
+    "critical_level": 50
+  },
+  {
+    "product": "Elma",
+    "stock": 25,
+    "critical_level": 30
+  }
+]

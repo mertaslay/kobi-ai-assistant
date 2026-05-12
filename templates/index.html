@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KOBİ AI Asistanı</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f6fb;
+        margin: 0;
+        padding: 40px;
+        color: #172033;
+      }
+
+      .container {
+        max-width: 1050px;
+        margin: auto;
+      }
+
+      .header {
+        background: white;
+        padding: 28px;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        margin-bottom: 22px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 34px;
+      }
+
+      .header p {
+        color: #5b6475;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .card {
+        background: white;
+        padding: 18px;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      }
+
+      .card .label {
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .card .value {
+        font-size: 28px;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+      }
+
+      .panel {
+        background: white;
+        padding: 24px;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      input {
+        width: 72%;
+        padding: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+
+      button {
+        padding: 14px 20px;
+        border: none;
+        background: #2563eb;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      .quick-buttons button {
+        background: #e0f2fe;
+        color: #1e3a8a;
+        margin: 6px 4px 0 0;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      #result {
+        margin-top: 22px;
+        background: #eef2ff;
+        padding: 20px;
+        border-radius: 14px;
+        white-space: pre-line;
+        min-height: 110px;
+        line-height: 1.6;
+      }
+
+      .side-item {
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        border-left: 4px solid #ef4444;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        margin-top: 8px;
+      }
+
+      .warning {
+        background: #fff7ed;
+        color: #9a3412;
+        padding: 12px;
+        border-radius: 12px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .cards,
+        .main {
+          grid-template-columns: 1fr;
+        }
+
+        input {
+          width: 100%;
+          margin-bottom: 10px;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>KOBİ AI Asistanı</h1>
+        <p>
+          Sipariş, stok, kargo ve operasyon süreçleri için Gemini API destekli
+          yapay zeka asistanı.
+        </p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="label">Toplam Sipariş</div>
+          <div class="value" id="totalOrders">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Ürün Sayısı</div>
+          <div class="value" id="totalProducts">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Kritik Stok</div>
+          <div class="value" id="criticalStock">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Bekleyen Sipariş</div>
+          <div class="value" id="waitingOrders">-</div>
+        </div>
+      </div>
+
+      <div class="main">
+        <div class="panel">
+          <h2>Akıllı Asistan</h2>
+
+          <input
+            type="text"
+            id="query"
+            placeholder="Örn: 128 numaralı siparişim nerede?"
+          />
+          <button onclick="sendQuestion()">Sor</button>
+
+          <div class="quick-buttons">
+            <button onclick="quickAsk('128 numaralı siparişim nerede?')">
+              Sipariş sorgula
+            </button>
+            <button onclick="quickAsk('Domates stokta var mı?')">
+              Stok kontrolü
+            </button>
+            <button onclick="quickAsk('Bana yönetici özeti ver')">
+              Yönetici özeti
+            </button>
+            <button onclick="quickAsk('Domates için sipariş oluştur')">
+              Sipariş oluştur
+            </button>
+          </div>
+
+          <div id="result">Cevap burada görünecek.</div>
+        </div>
+
+        <div class="panel">
+          <h2>Kritik Stok Uyarıları</h2>
+          <div id="criticalList">Yükleniyor...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function loadStats() {
+        const response = await fetch("/stats");
+        const data = await response.json();
+
+        document.getElementById("totalOrders").innerText = data.total_orders;
+        document.getElementById("totalProducts").innerText =
+          data.total_products;
+        document.getElementById("criticalStock").innerText =
+          data.critical_stock_count;
+        document.getElementById("waitingOrders").innerText =
+          data.waiting_orders_count;
+
+        const criticalList = document.getElementById("criticalList");
+        criticalList.innerHTML = "";
+
+        if (data.critical_products.length === 0) {
+          criticalList.innerHTML = "<p>Kritik stok bulunmuyor.</p>";
+        } else {
+          data.critical_products.forEach((item) => {
+            criticalList.innerHTML += `
+                    <div class="side-item">
+                        <b>${item.product}</b><br>
+                        Mevcut stok: ${item.stock}<br>
+                        Kritik seviye: ${item.critical_level}
+                    </div>
+                `;
+          });
+        }
+      }
+
+      async function sendQuestion() {
+        const query = document.getElementById("query").value;
+        const result = document.getElementById("result");
+
+        if (!query.trim()) {
+          result.innerText = "Lütfen bir soru yazın.";
+          return;
+        }
+
+        result.innerText = "Yanıt hazırlanıyor...";
+
+        try {
+          const response = await fetch(
+            `/ask?query=${encodeURIComponent(query)}`
+          );
+          const data = await response.json();
+
+          result.innerText = data.response;
+          loadStats();
+        } catch (error) {
+          result.innerText = "Bir hata oluştu. Lütfen tekrar deneyin.";
+        }
+      }
+
+      function quickAsk(text) {
+        document.getElementById("query").value = text;
+        sendQuestion();
+      }
+
+      loadStats();
+    </script>
+  </body>
+</html>

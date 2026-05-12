@@ -1,0 +1,32 @@
+[
+  {
+    "order_id": 128,
+    "cargo_company": "Hızlı Kargo",
+    "cargo_status": "Yolda",
+    "estimated_delivery": "Yarın teslim edilmesi bekleniyor"
+  },
+  {
+    "order_id": 129,
+    "cargo_company": "Henüz atanmadı",
+    "cargo_status": "Kargoya verilmedi",
+    "estimated_delivery": "Hazırlık sonrası kargoya verilecek"
+  },
+  {
+    "order_id": 130,
+    "cargo_company": "Anadolu Kargo",
+    "cargo_status": "Teslim edildi",
+    "estimated_delivery": "Teslimat tamamlandı"
+  },
+  {
+    "order_id": 131,
+    "cargo_company": "Henüz atanmadı",
+    "cargo_status": "Kargoya verilmedi",
+    "estimated_delivery": "Hazırlık sonrası kargoya verilecek"
+  },
+  {
+    "order_id": 132,
+    "cargo_company": "Henüz atanmadı",
+    "cargo_status": "Kargoya verilmedi",
+    "estimated_delivery": "Hazırlık sonrası kargoya verilecek"
+  }
+]
